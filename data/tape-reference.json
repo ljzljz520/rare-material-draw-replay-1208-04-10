@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "generatedBy": "scripts/calibrate-tapes.mjs",
+  "catalog": {
+    "ordinaryCount": 100000,
+    "fluorescentCount": 12,
+    "total": 100012,
+    "placementSeed": 20261209
+  },
+  "invariants": {
+    "totalReferenceFluorescentHits": 7,
+    "distinctReferenceOriginals": 7,
+    "shortTapeId": "TAPE-04",
+    "shortTapeRounds": 96,
+    "shortTapeHits": 0
+  },
+  "tapes": [
+    {
+      "id": "TAPE-01",
+      "name": "一号带 · 晨光抽检",
+      "description": "晨间开市后的首轮随机抽查带，轮次较长，用于常规命中核对。",
+      "rounds": 18000,
+      "seed": 1010001,
+      "calibrationAttempts": 1,
+      "referenceHitCount": 3,
+      "referenceHits": [
+        {
+          "round": 1251,
+          "itemId": "YG-010",
+          "slot": 50209,
+          "u": 0.502034227597
+        },
+        {
+          "round": 12456,
+          "itemId": "YG-011",
+          "slot": 78084,
+          "u": 0.780747631565
+        },
+        {
+          "round": 16833,
+          "itemId": "YG-001",
+          "slot": 1949,
+          "u": 0.019496904453
+        }
+      ]
+    },
+    {
+      "id": "TAPE-02",
+      "name": "二号带 · 午间复核",
+      "description": "午间复核段随机带，交叉复核上午的混放抽样结果。",
+      "rounds": 22000,
+      "seed": 2020003,
+      "calibrationAttempts": 2,
+      "referenceHitCount": 2,
+      "referenceHits": [
+        {
+          "round": 5163,
+          "itemId": "YG-003",
+          "slot": 13488,
+          "u": 0.134865266038
+        },
+        {
+          "round": 17475,
+          "itemId": "YG-008",
+          "slot": 48061,
+          "u": 0.480557942064
+        }
+      ]
+    },
+    {
+      "id": "TAPE-03",
+      "name": "三号带 · 夜场普查",
+      "description": "夜场普查段随机带，覆盖完整库位映射的长轮次回放。",
+      "rounds": 26000,
+      "seed": 3030009,
+      "calibrationAttempts": 7,
+      "referenceHitCount": 2,
+      "referenceHits": [
+        {
+          "round": 2415,
+          "itemId": "YG-004",
+          "slot": 34040,
+          "u": 0.340366368415
+        },
+        {
+          "round": 9671,
+          "itemId": "YG-006",
+          "slot": 44900,
+          "u": 0.448947031749
+        }
+      ]
+    },
+    {
+      "id": "TAPE-04",
+      "name": "四号带 · 短场快检",
+      "description": "96 轮短场快检带。本场未命中荧光料，但荧光料资格由登记档案认定。",
+      "rounds": 96,
+      "seed": 4040004,
+      "calibrationAttempts": 1,
+      "referenceHitCount": 0,
+      "referenceHits": []
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>稀有材质抽查回放台</title>
+  <meta name="description" content="十万件普通料混放少量荧光料 · 四段随机回放带七次命中溯源 · 四核八百万轮回放" />
+  <link rel="stylesheet" href="/styles.css" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0f17'/%3E%3Cpath d='M16 5l3.2 7.8L27 16l-7.8 3.2L16 27l-3.2-7.8L5 16l7.8-3.2z' fill='%23ffd166'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="34" height="34"><path d="M16 3l3.6 9.4L29 16l-9.4 3.6L16 29l-3.6-9.4L3 16l9.4-3.6z" fill="currentColor"/></svg>
+        </div>
+        <div class="brand-text">
+          <h1>稀有材质抽查回放台</h1>
+          <p class="brand-sub">RARE-MATERIAL SPOT-CHECK REPLAY CONSOLE · 确定性随机带 · 命中必溯原件</p>
+        </div>
+      </div>
+      <div class="top-status">
+        <span class="status-pill" id="engineStatus"><span class="dot dot-warn"></span>引擎连接中</span>
+        <span class="status-pill" id="corePill"><span class="dot dot-ok"></span><span id="corePillText">四核回放</span></span>
+        <span class="clock" id="clock">--:--:--</span>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs" role="tablist">
+      <button class="tab active" data-tab="tapes" role="tab" aria-selected="true">
+        <span class="tab-idx">01</span>随机回放带
+      </button>
+      <button class="tab" data-tab="verify" role="tab" aria-selected="false">
+        <span class="tab-idx">02</span>七次命中核对报告
+        <span class="tab-badge" id="verifyTabBadge">7</span>
+      </button>
+      <button class="tab" data-tab="materials" role="tab" aria-selected="false">
+        <span class="tab-idx">03</span>材质档案与资格
+      </button>
+      <button class="tab" data-tab="bench" role="tab" aria-selected="false">
+        <span class="tab-idx">04</span>四核压力回放
+      </button>
+    </nav>
+
+    <main class="main">
+      <!-- ============ 01 随机回放带 ============ -->
+      <section class="view active" id="view-tapes" role="tabpanel">
+        <div class="stat-strip" id="inventoryStrip"></div>
+
+        <div class="section-head">
+          <h2>四段随机器回放带</h2>
+          <p>每段带由固定种子的随机流生成开奖轮次，参考记录随带封存；选择任一带即可回放并核对。</p>
+        </div>
+        <div class="tape-grid" id="tapeGrid"></div>
+
+        <div class="panel workspace" id="tapeWorkspace" aria-live="polite">
+          <div class="loading-line">正在加载回放带…</div>
+        </div>
+
+        <div class="panel custom-panel">
+          <div class="panel-head">
+            <div>
+              <h2>自定义随机带试跑</h2>
+              <p>在同一套 100,012 件混放库上，指定种子与轮次生成一段新的随机带并即时开奖。</p>
+            </div>
+          </div>
+          <div class="custom-controls">
+            <label class="field">
+              <span>随机种子 (uint32)</span>
+              <input type="number" id="customSeed" min="0" max="4294967295" value="20261209" />
+              <button class="btn btn-ghost btn-small" id="randomSeedBtn" type="button">🎲 随机种子</button>
+            </label>
+            <label class="field">
+              <span>回放轮次 (≤ 5,000,000)</span>
+              <input type="number" id="customRounds" min="1" max="5000000" value="5000" />
+            </label>
+            <button class="btn btn-primary" id="customRunBtn" type="button">生成随机带并开奖</button>
+          </div>
+          <div id="customResult"></div>
+        </div>
+      </section>
+
+      <!-- ============ 02 核对报告 ============ -->
+      <section class="view" id="view-verify" role="tabpanel" hidden>
+        <div id="verifyContent"><div class="loading-line">正在执行四段带全量核对…</div></div>
+      </section>
+
+      <!-- ============ 03 材质档案 ============ -->
+      <section class="view" id="view-materials" role="tabpanel" hidden>
+        <div class="panel filter-panel">
+          <div class="filter-grid">
+            <label class="field field-source">
+              <span>命中次数数据源</span>
+              <select id="matSource"></select>
+            </label>
+            <label class="field">
+              <span>关键词（料号 / 名称 / 批次 / 库区）</span>
+              <input type="search" id="matQ" placeholder="例如 YG-010、PT-000123、乙库" />
+            </label>
+            <label class="field">
+              <span>资格状态</span>
+              <select id="matElig">
+                <option value="all">全部材质</option>
+                <option value="eligible">荧光料 · 有稀有资格</option>
+                <option value="ordinary">普通料 · 无稀有资格</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>命中情况</span>
+              <select id="matHit">
+                <option value="all">任意</option>
+                <option value="yes">有命中</option>
+                <option value="no">零命中</option>
+              </select>
+            </label>
+            <label class="field field-min">
+              <span>命中次数 ≥</span>
+              <input type="number" id="matHitMin" min="0" value="0" />
+            </label>
+            <label class="field field-pagesize">
+              <span>每页</span>
+              <select id="matPageSize">
+                <option value="20">20</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+            <div class="filter-actions">
+              <button class="btn btn-primary" id="matSearchBtn" type="button">筛选</button>
+              <button class="btn btn-ghost" id="matResetBtn" type="button">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel table-panel">
+          <div class="table-meta" id="matTableMeta"></div>
+          <div class="table-scroll">
+            <table class="data-table" id="materialsTable">
+              <thead>
+                <tr>
+                  <th>原件料号</th>
+                  <th>材质名称</th>
+                  <th>类别</th>
+                  <th>批次</th>
+                  <th>库区</th>
+                  <th>资格判定</th>
+                  <th class="num">本源命中次数</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="matTbody">
+                <tr><td colspan="8" class="loading-cell">加载中…</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pagination" id="matPagination"></div>
+        </div>
+      </section>
+
+      <!-- ============ 04 压力回放 ============ -->
+      <section class="view" id="view-bench" role="tabpanel" hidden>
+        <div class="panel bench-control">
+          <div class="bench-controls-row">
+            <label class="field">
+              <span>回放轮次</span>
+              <input type="number" id="benchRounds" min="1000" max="32000000" step="1000000" value="8000000" />
+            </label>
+            <div class="preset-row">
+              <button class="btn btn-chip" data-rounds="1000000" type="button">100 万</button>
+              <button class="btn btn-chip active" data-rounds="8000000" type="button">800 万（验收值）</button>
+              <button class="btn btn-chip" data-rounds="16000000" type="button">1600 万</button>
+            </div>
+            <label class="field field-cores">
+              <span>工作核数（worker 分片）</span>
+              <select id="benchCores"></select>
+            </label>
+            <button class="btn btn-primary btn-large" id="benchRunBtn" type="button">
+              <span class="btn-label">启动四核回放</span>
+            </button>
+          </div>
+          <p class="bench-hint">目标：4 个 worker 线程分片完成 8,000,000 轮回放，墙钟 ≤ 4,000 ms；引擎为与前端同构的确定性热循环。</p>
+        </div>
+
+        <div id="benchResult"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>稀有材质抽查回放台 · 零第三方依赖 · Node worker_threads × 4</span>
+      <span>资格为素材登记的固有属性，不因短场零命中而改变</span>
+    </footer>
+  </div>
+
+  <div class="drawer-overlay" id="drawerOverlay" hidden></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="原件档案">
+    <div class="drawer-head">
+      <div>
+        <p class="drawer-kicker">ORIGINAL RECORD · 原件档案</p>
+        <h2 id="drawerTitle">—</h2>
+      </div>
+      <button class="icon-btn" id="drawerClose" type="button" aria-label="关闭">✕</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
